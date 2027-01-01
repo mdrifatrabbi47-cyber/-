@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="আমার সঞ্চয়">
+<title>৩৬৫ দিনের সঞ্চয় চ্যালেঞ্জ</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#17352d;background:#f3f7f4}
+*{box-sizing:border-box}body{margin:0;padding:16px;max-width:760px;margin-inline:auto}
+header{background:#123b32;color:white;border-radius:20px;padding:20px;margin:4px 0 16px}
+h1{font-size:1.45rem;margin:0 0 8px}p{margin:6px 0;color:inherit}
+.big{font-size:2rem;font-weight:800;margin:10px 0}
+.muted{opacity:.78;font-size:.9rem}
+.progress{height:10px;background:#dce7e0;border-radius:99px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#54c58a;transition:width .2s}
+.summary,.month{background:white;border:1px solid #dce7e0;border-radius:16px;padding:14px;margin:12px 0}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat strong{display:block;font-size:1.15rem;margin-top:3px}
+.month h2{font-size:1.05rem;margin:0}
+.monthhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.day{display:flex;align-items:center;gap:9px;border:1px solid #e3ebe5;border-radius:11px;padding:9px;min-height:46px}
+.day input{width:21px;height:21px;accent-color:#16834f;flex:none}
+.day label{font-size:.9rem;flex:1}
+.day.checked label{text-decoration:line-through;color:#6b8176}
+button{border:0;border-radius:10px;padding:10px 13px;background:#e4eee8;color:#123b32;font:inherit;font-weight:650}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+small{color:#64776d}
+@media(min-width:520px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<h1>৩৬৫ দিনের সঞ্চয় চ্যালেঞ্জ</h1>
+<p class="muted">প্রতিদিন দিনের নম্বর অনুযায়ী টাকা জমা দাও। জমা হলে টিক দাও।</p>
+<div class="big" id="saved">৳০</div>
+<p class="muted">মোট লক্ষ্য: ৳৬৬,৭৯৫</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="progressText">০ / ৩৬৫ দিন সম্পন্ন</p>
+</header>
+<section class="summary">
+<div class="stat"><small>সম্পন্ন দিন</small><strong id="count">০ দিন</strong></div>
+<div class="stat"><small>বাকি জমা</small><strong id="remaining">৳৬৬,৭৯৫</strong></div>
+</section>
+<div class="actions">
+<button id="expand">সব মাস খুলুন</button>
+<button id="collapse">সব মাস বন্ধ করুন</button>
+</div>
+<main id="months"></main>
+<p><small>তোমার টিক দেওয়া তথ্য এই ফোনের ব্রাউজারে সংরক্ষিত থাকবে। ব্রাউজারের ডেটা মুছে ফেললে তথ্য হারাতে পারে।</small></p>
+<script>
+const bn=n=>n.toLocaleString('bn-BD');
+const names=['প্রথম মাস','দ্বিতীয় মাস','তৃতীয় মাস','চতুর্থ মাস','পঞ্চম মাস','ষষ্ঠ মাস','সপ্তম মাস','অষ্টম মাস','নবম মাস','দশম মাস','একাদশ মাস','দ্বাদশ মাস'];
+const KEY='savings365_checked_v1';
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){checked={}}
+const main=document.getElementById('months');
+function update(){
+ const days=Object.keys(checked).filter(k=>checked[k]).map(Number);
+ const total=days.reduce((s,d)=>s+d,0), count=days.length;
+ document.getElementById('saved').textContent='৳'+bn(total);
+ document.getElementById('count').textContent=bn(count)+' দিন';
+ document.getElementById('remaining').textContent='৳'+bn(66795-total);
+ document.getElementById('progressText').textContent=bn(count)+' / ৩৬৫ দিন সম্পন্ন';
+ document.getElementById('bar').style.width=(count/365*100)+'%';
+ localStorage.setItem(KEY,JSON.stringify(checked));
+}
+for(let m=0;m<12;m++){
+ const start=m*30+1,end=m===11?365:(m+1)*30;
+ const section=document.createElement('section');section.className='month';
+ const head=document.createElement('div');head.className='monthhead';
+ const h=document.createElement('h2');h.textContent=names[m]+' · দিন '+bn(start)+'–'+bn(end);
+ const total=document.createElement('small');total.textContent='৳'+bn((start+end)*(end-start+1)/2);
+ head.append(h,total);section.append(head);
+ const days=document.createElement('div');days.className='days';
+ for(let d=start;d<=end;d++){
+  const item=document.createElement('div');item.className='day'+(checked[d]?' checked':'');
+  const input=document.createElement('input');input.type='checkbox';input.id='d'+d;input.checked=!!checked[d];
+  const label=document.createElement('label');label.htmlFor='d'+d;label.textContent='দিন '+bn(d)+' — ৳'+bn(d);
+  input.addEventListener('change',()=>{checked[d]=input.checked;item.classList.toggle('checked',input.checked);update()});
+  item.append(input,label);days.append(item);
+ }
+ section.append(days);main.append(section);
+}
+document.getElementById('expand').onclick=()=>document.querySelectorAll('.days').forEach(x=>x.hidden=false);
+document.getElementById('collapse').onclick=()=>document.querySelectorAll('.days').forEach(x=>x.hidden=true);
+update();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>
